@@ -1,8 +1,8 @@
 #!/bin/bash
-# Bucket privado con el codigo del frontend y del backend. Las instancias lo descargan al arrancar
-# y el pipeline de GitHub Actions publica en el las nuevas versiones del frontend.
+# Bucket privado con el codigo del frontend y del backend. Las instancias lo descargan al arrancar,
+# asi las que crea el autoescalado tienen siempre la ultima version.
 . "$(dirname "$0")/common.sh"; set -e
-# Sufijo aleatorio en lugar del id de la cuenta, para no publicarlo en los logs del pipeline
+# Sufijo aleatorio en lugar del id de la cuenta, para no publicarlo
 BUCKET=${BUCKET:-$P-act3-artefactos-$(python -I -c "import secrets;print(secrets.token_hex(4))")}; save BUCKET $BUCKET
 aws s3api create-bucket --bucket $BUCKET >/dev/null
 aws s3api put-public-access-block --bucket $BUCKET \

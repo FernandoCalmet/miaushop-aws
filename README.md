@@ -23,10 +23,9 @@ Internet ──> ALB público (2 zonas) ──> ASG frontend (nginx, subredes pr
 
 | Carpeta | Contenido |
 |---|---|
-| `frontend/` | Página web (lo que despliega el pipeline) |
+| `frontend/` | Página web de la tienda |
 | `backend/` | API Flask y esquema de la base de datos |
 | `infra/` | Scripts de AWS CLI que crean y destruyen la infraestructura |
-| `.github/workflows/frontend.yml` | Pipeline de CI/CD del frontend |
 
 ## Despliegue de la infraestructura
 
@@ -38,17 +37,14 @@ bash infra/02_rds.sh      # RDS Multi-AZ y parámetros en SSM
 bash infra/03_s3.sh       # bucket de artefactos con el código
 bash infra/04_alb.sh      # balanceadores y target groups
 bash infra/05_asg.sh      # plantillas de lanzamiento y grupos de autoescalado
-bash infra/06_github.sh   # variables y secretos del repositorio
 bash infra/99_destruir.sh # borra todo
 ```
 
-## Pipeline del frontend
+## Pruebas de alta disponibilidad
 
-Cada `push` a `main` que cambie `frontend/` ejecuta:
+`infra/sondeo.py` pide cada 0,5 s `/instancia.json` (frontend) y `/api/health` (backend + RDS) al ALB público y guarda en un CSV qué instancia respondió y con qué código:
 
-1. **Validar y empaquetar**: valida el HTML con HTMLHint y genera `version.json` con el commit.
-2. **Desplegar en AWS**: sube el paquete al bucket S3, actualiza las instancias en servicio del grupo de autoescalado con SSM Run Command y comprueba a través del ALB que se sirve la nueva versión.
+```bash
+python infra/sondeo.py http://<DNS del ALB> 300 resultado.csv
+```
 
-Las instancias nuevas que cree el autoescalado descargan del mismo bucket la última versión al arrancar.
-
-Las credenciales del Learner Lab caducan cada sesión, así que antes de lanzar el pipeline hay que actualizar los secretos con `infra/06_github.sh`.
