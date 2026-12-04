@@ -1,0 +1,5 @@
+infra/state.env
+infra/state.env.tmp
+infra/build/
+infra/version.json
+*.log
